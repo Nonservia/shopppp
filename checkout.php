@@ -56,8 +56,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Optional Telegram order notification. Configure TELEGRAM_BOT_TOKEN and
             // TELEGRAM_CHAT_ID as private Render environment variables.
-            $telegramToken = trim((string)(getenv('TELEGRAM_BOT_TOKEN') ?: ''));
-            $telegramChatId = trim((string)(getenv('TELEGRAM_CHAT_ID') ?: ''));
+            $telegramToken = trim((string)(getenv('9141878780:AAGvsaQnTo6gygkboXDPxrywtDBZwjMw-PA') ?: ''));
+            $telegramChatId = trim((string)(getenv('-1004495154537') ?: ''));
             if ($telegramToken !== '' && $telegramChatId !== '' && function_exists('curl_init')) {
                 $messageLines = ["🛍 Zərif Shop — yeni sifariş", "Sifariş: " . $orderNo, ""];
                 $totalQty = 0;
