@@ -2,7 +2,7 @@
 /**
  * Qadın ətirləri — təkrar icrada adminin dəyişiklikləri qorunur.
  * Şəkillər flakonun orijinal fotosu deyil, aydın işarələnmiş illüstrasiyalardır.
- * Stok satıcı təsdiqləyənədək 0 saxlanılır.
+ * İlkin stok təsdiqlənib; sonrakı admin dəyişiklikləri saxlanılır.
  */
 function ensure_perfume_catalog(PDO $db): void
 {
@@ -43,6 +43,13 @@ function ensure_perfume_catalog(PDO $db): void
         ['Zara Red Vanilla', 15, 'assets/img/perfumes/etir-2026-029.svg'],
         ['Jimmy Choo Eau de Parfum', 27, 'assets/img/perfumes/etir-2026-030.svg']
     ];
+    // Run this stock activation once only; don't override future admin stock changes.
+    $db->exec('CREATE TABLE IF NOT EXISTS catalog_migrations (name TEXT PRIMARY KEY)');
+    $migration = $db->prepare('INSERT OR IGNORE INTO catalog_migrations (name) VALUES (?)');
+    $migration->execute(['activate_perfume_stock_v1']);
+    if ($migration->rowCount() > 0) {
+        $db->exec("UPDATE products SET stock = CASE WHEN stock < 1 THEN 1 ELSE stock END, is_active = 1 WHERE slug LIKE 'etir-2026-%'");
+    }
     $exists = $db->prepare('SELECT id FROM products WHERE slug = ?');
     $insert = $db->prepare('INSERT INTO products
         (category_id,name,slug,description,material,price,old_price,sizes,colors,stock,image,gallery,is_featured,is_new,is_active)
@@ -54,8 +61,8 @@ function ensure_perfume_catalog(PDO $db): void
         if ($exists->fetchColumn()) continue;
         $insert->execute([
             $catId, $name, $slug,
-            'İllüstrativ flakon görüntüsü. Məhsulun həcmi, orijinallığı və faktiki mövcudluğu satışdan əvvəl təsdiqlənməlidir.',
-            'Ətir', $price, null, '', '', 0, $image, '[]', 0, 1, 1,
+            'İllüstrativ flakon görüntüsü. Məhsulun həcmi və orijinallığı satışdan əvvəl təsdiqlənməlidir.',
+            'Ətir', $price, null, '', '', 1, $image, '[]', 0, 1, 1,
         ]);
     }
 }
